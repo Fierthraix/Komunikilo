@@ -4,10 +4,12 @@ use pyo3::types::IntoPyDict;
 
 macro_rules! init_matplotlib {
     ($py: expr) => {{
-        let matplotlib = $py.import_bound("matplotlib").unwrap();
-        let plt = $py.import_bound("matplotlib.pyplot").unwrap();
-        let locals = [("matplotlib", matplotlib), ("plt", plt)].into_py_dict_bound($py);
-        $py.eval_bound("matplotlib.use('agg')", None, Some(&locals))
+        let matplotlib = $py.import("matplotlib").unwrap();
+        let plt = $py.import("matplotlib.pyplot").unwrap();
+        let locals = [("matplotlib", matplotlib), ("plt", plt)]
+            .into_py_dict($py)
+            .unwrap();
+        $py.eval(c"matplotlib.use('agg')", None, Some(&locals))
             .unwrap();
         locals
     }};
@@ -15,13 +17,13 @@ macro_rules! init_matplotlib {
 
 macro_rules! plot {
     ($x:expr, $y:expr, $name:expr) => {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let locals = init_matplotlib!(py);
 
             locals.set_item("x", &$x).unwrap();
             locals.set_item("y", &$y).unwrap();
-            let (fig, axes): (&PyAny, &PyAny) = py
-                .eval_bound("plt.subplots(1)", None, Some(&locals))
+            let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
+                .eval(c"plt.subplots(1)", None, Some(&locals))
                 .unwrap()
                 .extract()
                 .unwrap();
@@ -33,7 +35,8 @@ macro_rules! plot {
                 &format!("fig.savefig('{}')", $name),
                 "plt.close('all')",
             ] {
-                py.eval_bound(line, None, Some(&locals)).unwrap();
+                py.eval(&std::ffi::CString::new(line).unwrap(), None, Some(&locals))
+                    .unwrap();
             }
         })
     };
@@ -41,23 +44,23 @@ macro_rules! plot {
         plot!($x, $y1, $y2, false, $name)
     };
     ($x:expr, $y1:expr, $y2:expr, $log:expr, $name:expr) => {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let locals = init_matplotlib!(py);
 
             locals.set_item("x", &$x).unwrap();
             locals.set_item("y1", &$y1).unwrap();
             locals.set_item("y2", &$y2).unwrap();
-            let (fig, axes): (&PyAny, &PyAny) = py
-                .eval_bound("plt.subplots(1)", None, Some(&locals))
+            let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
+                .eval(c"plt.subplots(1)", None, Some(&locals))
                 .unwrap()
                 .extract()
                 .unwrap();
             locals.set_item("fig", fig).unwrap();
             locals.set_item("axes", axes).unwrap();
-            py.eval_bound("fig.set_size_inches(16, 9)", None, Some(&locals))
+            py.eval(c"fig.set_size_inches(16, 9)", None, Some(&locals))
                 .unwrap();
             if $log {
-                py.eval_bound("axes.set_yscale('log')", None, Some(&locals))
+                py.eval(c"axes.set_yscale('log')", None, Some(&locals))
                     .unwrap();
             }
             for line in [
@@ -66,7 +69,8 @@ macro_rules! plot {
                 &format!("fig.savefig('{}')", $name),
                 "plt.close('all')",
             ] {
-                py.eval_bound(line, None, Some(&locals)).unwrap();
+                py.eval(&std::ffi::CString::new(line).unwrap(), None, Some(&locals))
+                    .unwrap();
             }
         })
     };
@@ -77,22 +81,22 @@ macro_rules! ber_plot {
         plot!($x, $y1, $y2, true, $name)
     };
     ($x:expr, $y:expr, $name:expr) => {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let locals = init_matplotlib!(py);
 
             locals.set_item("x", &$x).unwrap();
             locals.set_item("y", &$y).unwrap();
-            let (fig, axes): (&PyAny, &PyAny) = py
-                .eval_bound("plt.subplots(1)", None, Some(&locals))
+            let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
+                .eval(c"plt.subplots(1)", None, Some(&locals))
                 .unwrap()
                 .extract()
                 .unwrap();
             locals.set_item("fig", fig).unwrap();
             locals.set_item("axes", axes).unwrap();
-            py.eval_bound("fig.set_size_inches(16, 9)", None, Some(&locals))
+            py.eval(c"fig.set_size_inches(16, 9)", None, Some(&locals))
                 .unwrap();
             if $log {
-                py.eval_bound("axes.set_yscale('log')", None, Some(&locals))
+                py.eval(c"axes.set_yscale('log')", None, Some(&locals))
                     .unwrap();
             }
             for line in [
@@ -100,7 +104,8 @@ macro_rules! ber_plot {
                 &format!("fig.savefig('{}')", $name),
                 "plt.close('all')",
             ] {
-                py.eval_bound(line, None, Some(&locals)).unwrap();
+                py.eval(&std::ffi::CString::new(line).unwrap(), None, Some(&locals))
+                    .unwrap();
             }
         })
     };
@@ -108,26 +113,27 @@ macro_rules! ber_plot {
 
 macro_rules! dot_plot {
     ($i:expr, $q:expr, $name:expr) => {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let locals = init_matplotlib!(py);
 
             locals.set_item("i", &$i).unwrap();
             locals.set_item("q", &$q).unwrap();
-            let (fig, axes): (&PyAny, &PyAny) = py
-                .eval_bound("plt.subplots(1)", None, Some(&locals))
+            let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
+                .eval(c"plt.subplots(1)", None, Some(&locals))
                 .unwrap()
                 .extract()
                 .unwrap();
             locals.set_item("fig", fig).unwrap();
             locals.set_item("axes", axes).unwrap();
-            py.eval_bound("fig.set_size_inches(16, 9)", None, Some(&locals))
+            py.eval(c"fig.set_size_inches(16, 9)", None, Some(&locals))
                 .unwrap();
             for line in [
                 "axes.plot(i, q, marker='.', linestyle='None')",
                 &format!("fig.savefig('{}')", $name),
                 "plt.close('all')",
             ] {
-                py.eval_bound(line, None, Some(&locals)).unwrap();
+                py.eval(&std::ffi::CString::new(line).unwrap(), None, Some(&locals))
+                    .unwrap();
             }
         })
     };
@@ -154,38 +160,38 @@ macro_rules! error {
 }
 
 pub fn not_inf(num: f64) -> f64 {
-    if num == std::f64::INFINITY {
-        std::f64::MAX
-    } else if num == std::f64::NEG_INFINITY {
-        -std::f64::MAX
+    if num == f64::INFINITY {
+        f64::MAX
+    } else if num == f64::NEG_INFINITY {
+        -f64::MAX
     } else {
         num
     }
 }
 
 pub fn fit_erfc(x: &[f64], y: &[f64]) -> (f64, f64, f64, f64) {
-    Python::with_gil(|py| {
-        let scipy = PyModule::import_bound(py, "scipy")?;
-        let locals = [("scipy", scipy)].into_py_dict_bound(py);
+    Python::attach(|py| {
+        let scipy = PyModule::import(py, "scipy")?;
+        let locals = [("scipy", scipy)].into_py_dict(py)?;
 
         locals.set_item("x", x)?;
         locals.set_item("y", y)?;
 
-        let erfc: Py<PyAny> = PyModule::from_code_bound(
+        let erfc: Py<PyAny> = PyModule::from_code(
             py,
-            "def erfc(x, a, b, z, f):
+            c"def erfc(x, a, b, z, f):
                 from scipy.special import erfc
                 return a * erfc((x - z) * f) + b",
-            "",
-            "",
+            c"",
+            c"",
         )?
         .getattr("erfc")?
         .into();
         locals.set_item("erfc", erfc)?;
 
         let popt: Vec<f64> = py
-            .eval_bound(
-                "scipy.optimize.curve_fit(erfc, x, y, maxfev=8_000_000)[0]",
+            .eval(
+                c"scipy.optimize.curve_fit(erfc, x, y, maxfev=8_000_000)[0]",
                 None,
                 Some(&locals),
             )?

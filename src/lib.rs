@@ -95,18 +95,13 @@ trait IsNan {
 
 impl IsNan for f64 {
     fn is_nan(&self) -> bool {
-        *self == std::f64::NAN || *self == std::f64::INFINITY || *self == std::f64::NEG_INFINITY
+        !self.is_finite()
     }
 }
 
 impl IsNan for Complex<f64> {
     fn is_nan(&self) -> bool {
-        self.re == std::f64::NAN
-            || self.im == std::f64::NAN
-            || self.re == std::f64::INFINITY
-            || self.im == std::f64::INFINITY
-            || self.re == std::f64::NEG_INFINITY
-            || self.im == std::f64::NEG_INFINITY
+        !self.re.is_finite() || !self.im.is_finite()
     }
 }
 
@@ -379,16 +374,16 @@ pub fn ssca_py(
     map_output: bool,
 ) -> Bound<'_, PyArray2<Complex<f64>>> {
     if map_output {
-        ssca_mapped(s, n, np).into_pyarray_bound(py)
+        ssca_mapped(s, n, np).into_pyarray(py)
     } else {
-        ssca_base(s, n, np).into_pyarray_bound(py)
+        ssca_base(s, n, np).into_pyarray(py)
     }
 }
 
 #[pyfunction]
 pub fn random_data(py: Python<'_>, num_bits: usize) -> Bound<'_, PyArray1<Bit>> {
     let mut rng = rand::rng();
-    PyArray1::from_iter_bound(py, (0..num_bits).map(|_| rng.random::<Bit>()))
+    PyArray1::from_iter(py, (0..num_bits).map(|_| rng.random::<Bit>()))
 }
 
 #[pyfunction]

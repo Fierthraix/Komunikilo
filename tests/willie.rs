@@ -30,21 +30,21 @@ fn p_values() -> PyResult<()> {
     let tx_bpsk: Vec<f64> =
         tx_bpsk_signal(data.iter().cloned(), samp_rate, symb_rate, freq).collect();
 
-    Python::with_gil(|py| {
-        let scipy = py.import_bound("scipy")?;
-        let matplotlib = py.import_bound("matplotlib")?;
-        let plt = py.import_bound("matplotlib.pyplot")?;
+    Python::attach(|py| {
+        let scipy = py.import("scipy")?;
+        let matplotlib = py.import("matplotlib")?;
+        let plt = py.import("matplotlib.pyplot")?;
         let locals =
-            [("scipy", scipy), ("matplotlib", matplotlib), ("plt", plt)].into_py_dict_bound(py);
-        py.eval_bound("matplotlib.use('agg')", None, Some(&locals))?;
+            [("scipy", scipy), ("matplotlib", matplotlib), ("plt", plt)].into_py_dict(py)?;
+        py.eval(c"matplotlib.use('agg')", None, Some(&locals))?;
 
         locals.set_item("tx_bpsk", tx_bpsk)?;
         locals.set_item("tx_cdma", tx_cdma)?;
 
         // Check their p-values !!
-        let p_vals: Py<PyAny> = PyModule::from_code_bound(
+        let p_vals: Py<PyAny> = PyModule::from_code(
             py,
-            "def p_vals(signal):
+            c"def p_vals(signal):
                 from random import gauss
                 import numpy
                 import scipy
@@ -60,8 +60,8 @@ fn p_values() -> PyResult<()> {
 
                 return p_vals
             ",
-            "",
-            "",
+            c"",
+            c"",
         )?
         .getattr("p_vals")?
         .into();
@@ -69,10 +69,10 @@ fn p_values() -> PyResult<()> {
         locals.set_item("p_vals", p_vals)?;
 
         let cdma_p_vals: Vec<f64> = py
-            .eval_bound("p_vals(tx_cdma)", None, Some(&locals))?
+            .eval(c"p_vals(tx_cdma)", None, Some(&locals))?
             .extract()?;
         let bpsk_p_vals: Vec<f64> = py
-            .eval_bound("p_vals(tx_bpsk)", None, Some(&locals))?
+            .eval(c"p_vals(tx_bpsk)", None, Some(&locals))?
             .extract()?;
         let x: Vec<f64> = linspace(1e-10, 5f64, cdma_p_vals.len()).collect();
         plot!(x, bpsk_p_vals, cdma_p_vals, "/tmp/willie_001.png");

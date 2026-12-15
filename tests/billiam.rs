@@ -126,7 +126,7 @@ fn radiometer_pd_new() {
     let ofdm_p_ds = get_pds(&ofdm_snrs, attempts * 10, nb, fs, &ofdm_signal);
     dot_plot!(ofdm_snrs, ofdm_p_ds, "/tmp/ofdm_covertness_radiometer.png");
 
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let locals = init_matplotlib!(py);
 
         locals.set_item("snrs", bpsk_snrs).unwrap();
@@ -136,14 +136,14 @@ fn radiometer_pd_new() {
         locals.set_item("cdma_bpsk_p_ds", cdma_bpsk_p_ds).unwrap();
         locals.set_item("cdma_qpsk_p_ds", cdma_qpsk_p_ds).unwrap();
 
-        let (fig, axes): (&PyAny, &PyAny) = py
-            .eval_bound("plt.subplots(1)", None, Some(&locals))
+        let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
+            .eval(c"plt.subplots(1)", None, Some(&locals))
             .unwrap()
             .extract()
             .unwrap();
         locals.set_item("fig", fig).unwrap();
         locals.set_item("axes", axes).unwrap();
-        py.eval_bound("fig.set_size_inches(12, 7)", None, Some(&locals))
+        py.eval(c"fig.set_size_inches(12, 7)", None, Some(&locals))
             .unwrap();
         for line in [
             // "axes.plot(snrs, fsk_p_ds, label='FSK', marker='.', linestyle='None')",
@@ -157,7 +157,8 @@ fn radiometer_pd_new() {
             &format!("fig.savefig('{}')", "/tmp/probability_detection_psk.png"),
             "plt.close('all')",
         ] {
-            py.eval_bound(line, None, Some(&locals)).unwrap();
+            py.eval(&std::ffi::CString::new(line).unwrap(), None, Some(&locals))
+                .unwrap();
         }
     })
 
@@ -182,7 +183,7 @@ fn radiometer_pd_new() {
     let cdma_bpsk_erfc: Vec<f64> = my_erfc(&ebs, coeffs_cdma_bpsk);
     let cdma_qpsk_erfc: Vec<f64> = my_erfc(&ebs, coeffs_cdma_qpsk);
 
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let locals = init_matplotlib!(py);
 
         locals.set_item("snrs", bpsk_snrs).unwrap();
@@ -192,14 +193,14 @@ fn radiometer_pd_new() {
         locals.set_item("cdma_bpsk_erfc", cdma_bpsk_erfc).unwrap();
         locals.set_item("cdma_qpsk_erfc", cdma_qpsk_erfc).unwrap();
 
-        let (fig, axes): (&PyAny, &PyAny) = py
-            .eval_bound("plt.subplots(1)", None, Some(&locals))
+        let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
+            .eval(c"plt.subplots(1)", None, Some(&locals))
             .unwrap()
             .extract()
             .unwrap();
         locals.set_item("fig", fig).unwrap();
         locals.set_item("axes", axes).unwrap();
-        py.eval_bound("fig.set_size_inches(16, 9)", None, Some(&locals))
+        py.eval(c"fig.set_size_inches(16, 9)", None, Some(&locals))
             .unwrap();
         for line in [
             // "axes.plot(snrs, fsk_erfc)",
@@ -210,7 +211,7 @@ fn radiometer_pd_new() {
             &format!("fig.savefig('{}')", "/tmp/qwer.png"),
             "plt.close('all')",
         ] {
-            py.eval_bound(line, None, Some(&locals)).unwrap();
+            py.eval(&std::ffi::CString::new(line).unwrap(), None, Some(&locals)).unwrap();
         }
     })
     */
@@ -325,7 +326,7 @@ fn radiometer_pd() {
     let cdma_bpsk_erfc: Vec<f64> = my_erfc(&ebs, coeffs_cdma_bpsk);
     let cdma_qpsk_erfc: Vec<f64> = my_erfc(&ebs, coeffs_cdma_qpsk);
 
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let locals = init_matplotlib!(py);
 
         locals.set_item("ebs", ebs).unwrap();
@@ -335,14 +336,14 @@ fn radiometer_pd() {
         locals.set_item("cdma_bpsk_erfc", cdma_bpsk_erfc).unwrap();
         locals.set_item("cdma_qpsk_erfc", cdma_qpsk_erfc).unwrap();
 
-        let (fig, axes): (&PyAny, &PyAny) = py
-            .eval_bound("plt.subplots(1)", None, Some(&locals))
+        let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
+            .eval(c"plt.subplots(1)", None, Some(&locals))
             .unwrap()
             .extract()
             .unwrap();
         locals.set_item("fig", fig).unwrap();
         locals.set_item("axes", axes).unwrap();
-        py.eval_bound("fig.set_size_inches(16, 9)", None, Some(&locals))
+        py.eval(c"fig.set_size_inches(16, 9)", None, Some(&locals))
             .unwrap();
         for line in [
             "axes.plot(ebs, fsk_erfc)",
@@ -353,7 +354,8 @@ fn radiometer_pd() {
             &format!("fig.savefig('{}')", "/tmp/qwer.png"),
             "plt.close('all')",
         ] {
-            py.eval_bound(line, None, Some(&locals)).unwrap();
+            py.eval(&std::ffi::CString::new(line).unwrap(), None, Some(&locals))
+                .unwrap();
         }
     })
 }
@@ -482,10 +484,10 @@ fn radiometer_pmd_cdma_qpsk() {
         .collect();
     dot_plot!(ebs, cdma_p_mds, "/tmp/cdma_qpsk_covertness_radiometer.png");
 
-    Python::with_gil(|py| {
-        let pickle = py.import_bound("pickle")?;
-        let pathlib = py.import_bound("pathlib")?;
-        let locals = [("pickle", pickle), ("pathlib", pathlib)].into_py_dict_bound(py);
+    Python::attach(|py| {
+        let pickle = py.import("pickle")?;
+        let pathlib = py.import("pathlib")?;
+        let locals = [("pickle", pickle), ("pathlib", pathlib)].into_py_dict(py)?;
 
         locals.set_item("ebs", ebs.clone())?;
         locals.set_item("p_mds", cdma_p_mds.clone())?;
@@ -494,7 +496,8 @@ fn radiometer_pmd_cdma_qpsk() {
             "pickle.dump(ebs, pathlib.Path('/tmp/cdma_qpsk_snrs.pkl').open('wb'))",
             "pickle.dump(p_mds, pathlib.Path('/tmp/cdma_qpsk_p_mds.pkl').open('wb'))",
         ] {
-            py.eval_bound(line, None, Some(&locals)).unwrap();
+            py.eval(&std::ffi::CString::new(line).unwrap(), None, Some(&locals))
+                .unwrap();
         }
 
         PyResult::Ok(())

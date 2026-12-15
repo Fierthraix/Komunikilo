@@ -41,7 +41,7 @@ fn check_n0_and_energy_expectation() {
     }
 
     /*
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let locals = init_matplotlib!(py);
 
         locals.set_item("snrs", bpsk_snrs).unwrap();
@@ -51,14 +51,14 @@ fn check_n0_and_energy_expectation() {
         locals.set_item("cdma_bpsk_erfc", cdma_bpsk_erfc).unwrap();
         locals.set_item("cdma_qpsk_erfc", cdma_qpsk_erfc).unwrap();
 
-        let (fig, axes): (&PyAny, &PyAny) = py
-            .eval_bound("plt.subplots(1)", None, Some(&locals))
+        let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
+            .eval(c"plt.subplots(1)", None, Some(&locals))
             .unwrap()
             .extract()
             .unwrap();
         locals.set_item("fig", fig).unwrap();
         locals.set_item("axes", axes).unwrap();
-        py.eval_bound("fig.set_size_inches(16, 9)", None, Some(&locals))
+        py.eval(c"fig.set_size_inches(16, 9)", None, Some(&locals))
             .unwrap();
         for line in [
             // "axes.plot(snrs, fsk_erfc)",
@@ -69,7 +69,7 @@ fn check_n0_and_energy_expectation() {
             &format!("fig.savefig('{}')", "/tmp/qwer.png"),
             "plt.close('all')",
         ] {
-            py.eval_bound(line, None, Some(&locals)).unwrap();
+            py.eval(&std::ffi::CString::new(line).unwrap(), None, Some(&locals)).unwrap();
         }
     })
     */

@@ -1,8 +1,8 @@
 use pyo3::prelude::*;
 
 fn normaltest(signal: &[f64]) -> f64 {
-    Python::with_gil(|py| {
-        let scipy_stats = py.import_bound("scipy.stats")?;
+    Python::attach(|py| {
+        let scipy_stats = py.import("scipy.stats")?;
         let normtest: f64 = scipy_stats
             .getattr("normaltest")?
             .call1((Vec::from(signal),))?

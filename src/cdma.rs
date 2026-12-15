@@ -20,7 +20,7 @@ pub fn tx_baseband_cdma<'a, I: Iterator<Item = Bit> + 'a>(
 pub fn rx_baseband_cdma<'a, I: Iterator<Item = Bit> + 'a>(
     bitstream: I,
     key: &'a [Bit],
-) -> impl Iterator<Item = Bit> + '_ {
+) -> impl Iterator<Item = Bit> + 'a {
     // Multiply by key, and take the average.
     bitstream
         .zip(key.iter().cycle())
@@ -46,7 +46,7 @@ pub fn tx_cdma_bpsk_signal<'a, I: Iterator<Item = Bit> + 'a>(
     symbol_rate: usize,
     carrier_freq: f64,
     key: &'a [Bit],
-) -> impl Iterator<Item = f64> + '_ {
+) -> impl Iterator<Item = f64> + 'a {
     assert!(sample_rate / 2 >= key.len() * symbol_rate);
     assert!(sample_rate / 2 >= carrier_freq as usize);
     assert!(is_int(sample_rate as f64 / symbol_rate as f64));
@@ -70,7 +70,7 @@ pub fn rx_cdma_bpsk_signal<'a, I: Iterator<Item = f64> + 'a>(
     symbol_rate: usize,
     carrier_freq: f64,
     key: &'a [Bit],
-) -> impl Iterator<Item = Bit> + '_ {
+) -> impl Iterator<Item = Bit> + 'a {
     assert!(sample_rate / 2 >= key.len() * symbol_rate);
     assert!(sample_rate / 2 >= carrier_freq as usize);
     assert!(is_int(sample_rate as f64 / symbol_rate as f64));
@@ -95,7 +95,7 @@ pub fn tx_coded_cdma_bpsk_signal<'a, I: Iterator<Item = Bit> + 'a>(
     symbol_rate: usize,
     carrier_freq: f64,
     key: &'a [Bit],
-) -> impl Iterator<Item = f64> + '_ {
+) -> impl Iterator<Item = f64> + 'a {
     tx_cdma_bpsk_signal(
         bch_stream_encode(message),
         sample_rate,
@@ -114,7 +114,7 @@ pub fn rx_coded_cdma_bpsk_signal<'a, I: Iterator<Item = f64> + 'a>(
     symbol_rate: usize,
     carrier_freq: f64,
     key: &'a [Bit],
-) -> impl Iterator<Item = Bit> + '_ {
+) -> impl Iterator<Item = Bit> + 'a {
     bch_stream_decode(rx_cdma_bpsk_signal(
         signal,
         sample_rate,
@@ -133,7 +133,7 @@ pub fn tx_cdma_qpsk_signal<'a, I: Iterator<Item = Bit> + 'a>(
     symbol_rate: usize,
     carrier_freq: f64,
     key: &'a [Bit],
-) -> impl Iterator<Item = f64> + '_ {
+) -> impl Iterator<Item = f64> + 'a {
     assert!(sample_rate / 2 >= key.len() * symbol_rate);
     assert!(sample_rate / 2 >= carrier_freq as usize);
     assert!(is_int(sample_rate as f64 / symbol_rate as f64));
@@ -157,7 +157,7 @@ pub fn rx_cdma_qpsk_signal<'a, I: Iterator<Item = f64> + 'a>(
     symbol_rate: usize,
     carrier_freq: f64,
     key: &'a [Bit],
-) -> impl Iterator<Item = Bit> + '_ {
+) -> impl Iterator<Item = Bit> + 'a {
     assert!(sample_rate / 2 >= key.len() * symbol_rate);
     assert!(sample_rate / 2 >= carrier_freq as usize);
     assert!(is_int(sample_rate as f64 / symbol_rate as f64));

@@ -399,10 +399,10 @@ fn all_method_ber(snrs: Vec<f64>) -> PyResult<()> {
 
     let theory_bers: Vec<f64> = ber_bpsk(&snrs);
     // Plot the BERS for BPSK, QPSK, FSK, CDMA/BPSK, etc...
-    Python::with_gil(|py| {
-        let plt = py.import_bound("matplotlib.pyplot")?;
-        let np = py.import_bound("numpy")?;
-        let locals = [("np", np), ("plt", plt)].into_py_dict_bound(py);
+    Python::attach(|py| {
+        let plt = py.import("matplotlib.pyplot")?;
+        let np = py.import("numpy")?;
+        let locals = [("np", np), ("plt", plt)].into_py_dict(py)?;
 
         locals.set_item("bpsk_bers", bpsk_bers)?;
         locals.set_item("theory_bers", theory_bers)?;
@@ -410,11 +410,11 @@ fn all_method_ber(snrs: Vec<f64>) -> PyResult<()> {
         locals.set_item("cdma_bers", cdma_bers)?;
         locals.set_item("dt", t_step)?;
 
-        // let x = py.eval_bound("lambda s, dt: [dt * i for i in range(len(s))]", None, None)?;
+        // let x = py.eval(c"lambda s, dt: [dt * i for i in range(len(s))]", None, None)?;
         locals.set_item("x", snrs)?;
 
-        let (fig, axes): (&PyAny, &PyAny) = py
-            .eval_bound("plt.subplots(1)", None, Some(&locals))?
+        let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
+            .eval(c"plt.subplots(1)", None, Some(&locals))?
             .extract()?;
         locals.set_item("fig", fig)?;
         locals.set_item("axes", axes)?;
@@ -432,7 +432,7 @@ fn all_method_ber(snrs: Vec<f64>) -> PyResult<()> {
             // "plt.show()",
             "fig.savefig('/tmp/all_bers.png', dpi=300)",
         ] {
-            py.eval_bound(line, None, Some(&locals))?;
+            py.eval(&std::ffi::CString::new(line)?, None, Some(&locals))?;
         }
 
         Ok(())

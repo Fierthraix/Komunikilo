@@ -67,7 +67,7 @@ fn it_works() {
 
     plot!(time[..500], signal[..500], "/tmp/bpf_signal.png");
 
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let locals = init_matplotlib!(py);
 
         let fft_regres: Vec<f64> = regression(&s1, &fft_filtered_signal);
@@ -86,14 +86,14 @@ fn it_works() {
             .set_item("butter_regres", &butter_regres[..LEN])
             .unwrap();
 
-        let (fig, axes): (&PyAny, &PyAny) = py
-            .eval_bound("plt.subplots(2)", None, Some(&locals))
+        let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
+            .eval(c"plt.subplots(2)", None, Some(&locals))
             .unwrap()
             .extract()
             .unwrap();
         locals.set_item("fig", fig).unwrap();
         locals.set_item("axes", axes).unwrap();
-        py.eval_bound("fig.set_size_inches(16, 9)", None, Some(&locals))
+        py.eval(c"fig.set_size_inches(16, 9)", None, Some(&locals))
             .unwrap();
         for line in [
             "axes[0].plot(time, s1, label='Orignal Signal')",
@@ -109,7 +109,8 @@ fn it_works() {
             ),
             "plt.close('all')",
         ] {
-            py.eval_bound(line, None, Some(&locals)).unwrap();
+            py.eval(&std::ffi::CString::new(line).unwrap(), None, Some(&locals))
+                .unwrap();
         }
     })
 }

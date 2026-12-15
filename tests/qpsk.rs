@@ -251,7 +251,7 @@ fn qpsk_from_baseband() -> PyResult<()> {
         .map(|(b_i, b_q)| Complex::new(b_i, b_q))
         .collect();
 
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let locals = init_matplotlib!(py);
         // for (key, val) in [("rx_q", filtered_rx_q), ("rx_i", filtered_rx_i)] {
         for (key, val) in [("rx_q", rx_convolved_q), ("rx_i", rx_convolved_i)] {
@@ -262,7 +262,8 @@ fn qpsk_from_baseband() -> PyResult<()> {
             "plt.plot(rx_i, rx_q, '.')",
             "plt.savefig('/tmp/asdf-01.png')",
         ] {
-            py.eval_bound(line, None, Some(&locals)).unwrap();
+            py.eval(&std::ffi::CString::new(line).unwrap(), None, Some(&locals))
+                .unwrap();
         }
     });
 
