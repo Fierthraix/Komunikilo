@@ -81,7 +81,7 @@ mod tests {
     use super::*;
     extern crate rand;
     extern crate rand_distr;
-    use crate::fm::tests::rand::Rng;
+    use rand::RngExt;
 
     #[test]
     fn fsk() {
@@ -90,12 +90,14 @@ mod tests {
 
         // Input parameters.
         let samp_rate = 44100; // Clock rate for both RX and TX.
-        let symbol_rate = 900; // Rate symbols come out the things.
+        // The tones are 90 Hz apart. Integrate one beat period per symbol
+        // so that their in-phase and quadrature components are orthogonal.
+        let symbol_rate = 90;
         let carrier_freq = 1800_f64;
 
         // Test proper.
-        let mut rng = rand::thread_rng();
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let mut rng = rand::rng();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         // Tx output.
         let fsk_tx: Vec<f64> = tx_fsk(

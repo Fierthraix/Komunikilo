@@ -5,7 +5,7 @@ use komunikilo::fsk::tx_bfsk_signal;
 use komunikilo::hadamard::HadamardMatrix;
 use komunikilo::qpsk::tx_qpsk_signal;
 use komunikilo::{avg_energy, Bit};
-use rand::Rng;
+use rand::RngExt;
 
 #[macro_use]
 mod util;
@@ -21,8 +21,8 @@ macro_rules! check_eb {
 #[ignore] // TODO: FIXME:!
 fn check_ebs() {
     let num_bits: usize = 9002;
-    let mut rng = rand::thread_rng();
-    let data: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect(); // Make new random data.
+    let mut rng = rand::rng();
+    let data: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect(); // Make new random data.
 
     const fs: usize = 43200;
     const sr: usize = 90;

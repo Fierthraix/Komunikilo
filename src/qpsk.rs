@@ -70,13 +70,13 @@ mod tests {
     extern crate itertools;
     extern crate rand;
     extern crate rand_distr;
-    use crate::qpsk::tests::rand::Rng;
+    use rand::RngExt;
 
     #[test]
     fn baseband_qpsk() {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let num_bits = 9002;
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let qpsk_tx: Vec<Complex<f64>> =
             tx_baseband_qpsk_signal(data_bits.iter().cloned()).collect();
@@ -94,8 +94,8 @@ mod tests {
         let symbol_rate = 900; // Rate symbols come out the things.
         let carrier_freq = 1800_f64;
 
-        let mut rng = rand::thread_rng();
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let mut rng = rand::rng();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let qpsk_tx: Vec<f64> = tx_qpsk_signal(
             data_bits.iter().cloned(),

@@ -3,7 +3,7 @@ use komunikilo::qpsk::{rx_baseband_qpsk_signal, tx_baseband_qpsk_signal};
 use komunikilo::Bit;
 use pyo3::prelude::*;
 use pyo3::types::IntoPyDict;
-use rand::Rng;
+use rand::RngExt;
 use rustfft::num_complex::{Complex, ComplexFloat};
 use welch_sde::{Build, PowerSpectrum, SpectralDensity};
 
@@ -25,8 +25,8 @@ fn ofdm_qpsk_plot() {
 
     let carrier_freq = 1e3;
 
-    let mut rng = rand::thread_rng();
-    let data: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+    let mut rng = rand::rng();
+    let data: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
     let ofdm_signal: Vec<f64> = tx_ofdm_qpsk_signal(
         data.iter().cloned(),
@@ -66,8 +66,8 @@ fn ofdm_qpsk_plot() {
 fn py_version() -> PyResult<()> {
     let num_bits = 2080;
 
-    let mut rng = rand::thread_rng();
-    let data: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+    let mut rng = rand::rng();
+    let data: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
     let scs = 64;
     let pilots = 12;

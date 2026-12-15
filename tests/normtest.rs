@@ -4,7 +4,7 @@ use komunikilo::bpsk::tx_bpsk_signal;
 use komunikilo::cdma::tx_cdma_bpsk_signal;
 use komunikilo::hadamard::HadamardMatrix;
 use komunikilo::{awgn, Bit};
-use rand::Rng;
+use rand::RngExt;
 
 concatenate!(NormTest, [Kurtosis, kurtosis], [Skewness, skewness]);
 
@@ -50,8 +50,8 @@ fn asdf() {
     let n0 = 2;
 
     let num_bits = 10_000;
-    let mut rng = rand::thread_rng();
-    let data: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+    let mut rng = rand::rng();
+    let data: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
     let matrix_size = 16;
     let walsh_codes = HadamardMatrix::new(matrix_size);

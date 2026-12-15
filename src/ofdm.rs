@@ -151,15 +151,15 @@ mod tests {
     use super::*;
     extern crate rand;
     extern crate rand_distr;
-    use crate::ofdm::tests::rand::Rng;
+    use rand::RngExt;
 
     #[test]
     fn test_baseband_qpsk_ofdm() {
         let subcarriers = 64;
         let pilots = 12;
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let num_bits = 2080;
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let tx_sig: Vec<Complex<f64>> = tx_baseband_ofdm_signal(
             tx_baseband_qpsk_signal(data_bits.iter().cloned()),
@@ -188,8 +188,8 @@ mod tests {
         let symbol_rate = 900; // Rate symbols come out the things.
         let carrier_freq = 1800_f64;
 
-        let mut rng = rand::thread_rng();
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let mut rng = rand::rng();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let tx_sig: Vec<f64> = tx_ofdm_qpsk_signal(
             data_bits.iter().cloned(),

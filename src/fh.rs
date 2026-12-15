@@ -182,10 +182,10 @@ mod tests {
 
     #[test]
     fn fh_bpsk_works() {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         // let num_bits = 9002;
         let num_bits = 9002;
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let sample_rate = 44100; // Clock rate for both RX and TX.
         let symbol_rate = 900; // Rate symbols come out the things.

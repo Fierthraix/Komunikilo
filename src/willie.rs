@@ -37,7 +37,7 @@ mod tests {
         let num_samples = 100_000;
         let awgn_signal: Vec<f64> = Normal::new(0f64, 5f64)
             .unwrap()
-            .sample_iter(rand::thread_rng())
+            .sample_iter(rand::rng())
             .take(num_samples)
             .collect();
         let norm_test: f64 = normaltest(&awgn_signal);
@@ -61,7 +61,7 @@ mod tests {
         let n0 = 6f64;
         let awgn_signal: Vec<f64> = Normal::new(0f64, n0)
             .unwrap()
-            .sample_iter(rand::thread_rng())
+            .sample_iter(rand::rng())
             .take(num_samples)
             .collect();
 

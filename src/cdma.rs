@@ -178,7 +178,7 @@ mod tests {
     use super::*;
     extern crate rand;
     extern crate rand_distr;
-    use crate::cdma::tests::rand::Rng;
+    use rand::RngExt;
     use crate::hadamard::HadamardMatrix;
     use rayon::prelude::*;
     use rstest::rstest;
@@ -196,8 +196,8 @@ mod tests {
         let key: Vec<Bit> = walsh_codes.key(0).clone();
 
         // Data bits.
-        let mut rng = rand::thread_rng();
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let mut rng = rand::rng();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         // TX CDMA.
         let cdma_tx: Vec<Bit> = tx_baseband_cdma(data_bits.clone().into_iter(), &key).collect();
@@ -223,8 +223,8 @@ mod tests {
         let symbol_rate = 1000; // Rate symbols come out the things.
         let carrier_freq = 2500_f64;
 
-        let mut rng = rand::thread_rng();
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let mut rng = rand::rng();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let walsh_codes = HadamardMatrix::new(matrix_size);
         let key: Vec<Bit> = walsh_codes.key(0).clone();
@@ -266,8 +266,8 @@ mod tests {
         let symbol_rate = 1000; // Rate symbols come out the things.
         let carrier_freq = 2500_f64;
 
-        let mut rng = rand::thread_rng();
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let mut rng = rand::rng();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let walsh_codes = HadamardMatrix::new(matrix_size);
         let key: Vec<Bit> = walsh_codes.key(0).clone();
@@ -309,8 +309,8 @@ mod tests {
         let symbol_rate = 1000; // Rate symbols come out the things.
         let carrier_freq = 2500_f64;
 
-        let mut rng = rand::thread_rng();
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let mut rng = rand::rng();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let walsh_codes = HadamardMatrix::new(matrix_size);
         let key: Vec<Bit> = walsh_codes.key(0).clone();
@@ -354,13 +354,14 @@ mod tests {
             _ => 80_000,
         };
         let symbol_rate = 1000; // Rate symbols come out the things.
-        let carrier_freq = 2500_f64;
+        // A complete carrier cycle per chip gives each Walsh chip equal energy.
+        let carrier_freq = (symbol_rate * matrix_size) as f64;
         let num_samples = num_bits * samp_rate / symbol_rate;
 
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         // The data each user will transmit.
         let datas: Vec<Vec<Bit>> = (0..num_users)
-            .map(|_| (0..num_bits).map(|_| rng.gen::<Bit>()).collect())
+            .map(|_| (0..num_bits).map(|_| rng.random::<Bit>()).collect())
             .collect();
 
         let walsh_codes = HadamardMatrix::new(matrix_size);
@@ -429,10 +430,10 @@ mod tests {
 
         let num_samples = ((num_bits * samp_rate / symbol_rate) as f64 * code_rate) as usize;
 
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         // The data each user will transmit.
         let datas: Vec<Vec<Bit>> = (0..num_users)
-            .map(|_| (0..num_bits).map(|_| rng.gen::<Bit>()).collect())
+            .map(|_| (0..num_bits).map(|_| rng.random::<Bit>()).collect())
             .collect();
 
         let walsh_codes = HadamardMatrix::new(matrix_size);

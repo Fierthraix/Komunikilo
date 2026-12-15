@@ -4,7 +4,7 @@ use komunikilo::hadamard::HadamardMatrix;
 use komunikilo::{avg_energy, awgn, linspace, Bit};
 use pyo3::prelude::*;
 use pyo3::types::IntoPyDict;
-use rand::Rng;
+use rand::RngExt;
 
 #[macro_use]
 mod util;
@@ -17,8 +17,8 @@ fn p_values() -> PyResult<()> {
     let freq = 2000f64;
 
     let num_bits = 10_000;
-    let mut rng = rand::thread_rng();
-    let data: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+    let mut rng = rand::rng();
+    let data: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
     let matrix_size = 16;
     let walsh_codes = HadamardMatrix::new(matrix_size);

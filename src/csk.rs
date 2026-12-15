@@ -25,13 +25,13 @@ mod tests {
 
     use super::*;
     extern crate rand;
-    use crate::Rng;
+    use rand::RngExt;
 
     #[test]
     fn baseband_csk() {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let num_bits = 9001;
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let csk_tx: Vec<f64> = tx_baseband_csk(data_bits.iter().cloned()).collect();
         let csk_rx: Vec<Bit> = rx_baseband_csk(csk_tx.iter().cloned()).collect();

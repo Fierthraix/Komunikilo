@@ -5,7 +5,7 @@ use num_complex::Complex;
 use numpy::ndarray::Axis;
 use numpy::{IntoPyArray, PyArray1, PyArray2, PyReadonlyArray2};
 use pyo3::prelude::*;
-use rand::Rng;
+use rand::RngExt;
 use rand_distr::{Distribution, Normal};
 
 mod bch;
@@ -221,7 +221,7 @@ pub fn awgn_complex<I: Iterator<Item = Complex<f64>>>(
         .zip(
             Normal::new(0f64, sigma)
                 .unwrap()
-                .sample_iter(rand::thread_rng()),
+                .sample_iter(rand::rng()),
         )
         .map(|(sample, noise)| sample + noise)
 }
@@ -231,7 +231,7 @@ pub fn awgn<I: Iterator<Item = f64>>(signal: I, sigma: f64) -> impl Iterator<Ite
         .zip(
             Normal::new(0f64, sigma)
                 .unwrap()
-                .sample_iter(rand::thread_rng()),
+                .sample_iter(rand::rng()),
         )
         .map(|(sample, noise)| sample + noise)
 }
@@ -265,7 +265,7 @@ mod tests {
 
     use super::*;
     use assert_approx_eq::assert_approx_eq;
-    use rand::Rng;
+    use rand::RngExt;
     use std::f64::consts::PI;
 
     #[test]
@@ -280,9 +280,9 @@ mod tests {
 
     #[test]
     fn bitstream_conversions() {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let num_bits = 33; // Ensure there will be padding.
-        let start_data: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let start_data: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let u8s: Vec<u8> = bools_to_u8s(start_data.iter().cloned()).collect();
         assert_eq!(u8s.len(), 40 / 8); // Check for padding as well...
@@ -387,8 +387,8 @@ pub fn ssca_py(
 
 #[pyfunction]
 pub fn random_data(py: Python<'_>, num_bits: usize) -> Bound<'_, PyArray1<Bit>> {
-    let mut rng = rand::thread_rng();
-    PyArray1::from_iter_bound(py, (0..num_bits).map(|_| rng.gen::<Bit>()))
+    let mut rng = rand::rng();
+    PyArray1::from_iter_bound(py, (0..num_bits).map(|_| rng.random::<Bit>()))
 }
 
 #[pyfunction]
@@ -404,7 +404,7 @@ fn awgn_py(signal: Vec<f64>, sigma: f64) -> Vec<f64> {
         .zip(
             Normal::new(0f64, sigma)
                 .unwrap()
-                .sample_iter(rand::thread_rng()),
+                .sample_iter(rand::rng()),
         )
         .map(|(sample, noise)| sample + noise)
         .collect()
@@ -414,7 +414,7 @@ fn awgn_py(signal: Vec<f64>, sigma: f64) -> Vec<f64> {
 fn pure_awgn(size: usize, sigma: f64) -> Vec<f64> {
     Normal::new(0f64, sigma)
         .unwrap()
-        .sample_iter(rand::thread_rng())
+        .sample_iter(rand::rng())
         .take(size)
         .collect()
 }

@@ -18,13 +18,13 @@ mod tests {
 
     use super::*;
     extern crate rand;
-    use crate::dcsk::tests::rand::Rng;
+    use rand::RngExt;
 
     #[test]
     fn baseband_dcsk() {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         let num_bits = 9001;
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let dcsk_tx: Vec<f64> = tx_baseband_dcsk(data_bits.iter().cloned()).collect();
         let dcsk_rx: Vec<Bit> = rx_baseband_dcsk(dcsk_tx.iter().cloned()).collect();

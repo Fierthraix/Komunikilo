@@ -24,23 +24,31 @@ pub fn rrcosfilter(taps: usize, beta: f64, symbol_length: f64, samp_rate: f64) -
 mod tests {
     use super::*;
 
+    fn assert_taps(actual: &[f64], expected: &[f64]) {
+        assert_eq!(actual.len(), expected.len());
+        // Platform math libraries may round the trigonometric terms differently.
+        for (&tap, &reference) in actual.iter().zip(expected) {
+            assert_approx_eq::assert_approx_eq!(tap, reference, 1e-14);
+        }
+    }
+
     #[test]
     fn rrcosfilter_test() {
         let taps = rrcosfilter(4, 0.35, 1f64, 1f64);
-        assert_eq!(
-            taps,
-            vec![
+        assert_taps(
+            &taps,
+            &[
                 0.05711930601768127,
                 -0.08469026591932287,
                 1.095633840657307,
-                -0.08469026591932287
-            ]
+                -0.08469026591932287,
+            ],
         );
 
         let taps2 = rrcosfilter(101, 0.35, 1f64, 1f64);
-        assert_eq!(
-            taps2,
-            vec![
+        assert_taps(
+            &taps2,
+            &[
                 -7.669023977254505e-5,
                 7.843510716088054e-5,
                 9.004815536690988e-6,
@@ -141,8 +149,8 @@ mod tests {
                 7.892757302719291e-5,
                 -9.370120347122792e-5,
                 9.004815536690988e-6,
-                7.843510716088054e-5
-            ]
+                7.843510716088054e-5,
+            ],
         );
     }
 

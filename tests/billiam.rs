@@ -9,7 +9,7 @@ use komunikilo::qpsk::tx_qpsk_signal;
 use komunikilo::{avg_energy, awgn, erfc, linspace, Bit};
 use pyo3::prelude::*;
 use pyo3::types::IntoPyDict;
-use rand::Rng;
+use rand::RngExt;
 use rayon::prelude::*;
 use util::fit_erfc;
 
@@ -63,8 +63,8 @@ fn radiometer_pd_new() {
     const fl: f64 = 1600f64;
     const fh: f64 = 1800f64;
 
-    let mut rng = rand::thread_rng();
-    let data: Vec<Bit> = (0..nb).map(|_| rng.gen::<Bit>()).collect();
+    let mut rng = rand::rng();
+    let data: Vec<Bit> = (0..nb).map(|_| rng.random::<Bit>()).collect();
 
     let h = HadamardMatrix::new(16);
     let key = h.key(2);
@@ -230,8 +230,8 @@ fn radiometer_pd() {
             .map(|&eb| {
                 let mut energies = Vec::with_capacity(attempts_var);
                 for _ in 0..attempts_var {
-                    let mut rng = rand::thread_rng();
-                    let data: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+                    let mut rng = rand::rng();
+                    let data: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
                     let chan_sig: Vec<f64> = awgn(tx(data, eb).into_iter(), 1f64).collect();
                     energies.push(avg_energy(&chan_sig));
                 }
@@ -387,8 +387,8 @@ fn radiometer_pmd_cdma() {
             let mut energies = Vec::with_capacity(attempts);
             // let mut bers = Vec::with_capacity(attempts);
             for _ in 0..attempts {
-                let mut rng = rand::thread_rng();
-                let data: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect(); // Make new random data.
+                let mut rng = rand::rng();
+                let data: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect(); // Make new random data.
 
                 // Scale it, and add AWGN noise of N0 = 1.
                 let chan_sig: Vec<f64> = awgn(
@@ -454,8 +454,8 @@ fn radiometer_pmd_cdma_qpsk() {
 
             let mut energies = Vec::with_capacity(attempts);
             for _ in 0..attempts {
-                let mut rng = rand::thread_rng();
-                let data: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect(); // Make new random data.
+                let mut rng = rand::rng();
+                let data: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect(); // Make new random data.
 
                 // Scale it, and add AWGN noise of N0 = 1.
                 let chan_sig: Vec<f64> = awgn(

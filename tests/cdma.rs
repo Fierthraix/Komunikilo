@@ -5,7 +5,7 @@ use komunikilo::iter::Iter;
 use komunikilo::{awgn, bit_to_nrz, Bit};
 use pyo3::prelude::*;
 use pyo3::types::IntoPyDict;
-use rand::Rng;
+use rand::RngExt;
 use rayon::prelude::*;
 use util::save_vector2;
 use welch_sde::{Build, PowerSpectrum, SpectralDensity};
@@ -192,10 +192,10 @@ fn mai_plot() {
     let carrier_freq = 2500_f64;
     let num_samples = num_bits * samp_rate / symbol_rate;
 
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     // The data each user will transmit.
     let datas: Vec<Vec<Bit>> = (0..num_users)
-        .map(|_| (0..num_bits).map(|_| rng.gen::<Bit>()).collect())
+        .map(|_| (0..num_bits).map(|_| rng.random::<Bit>()).collect())
         .collect();
 
     // The keys each user will use.

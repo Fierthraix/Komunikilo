@@ -151,17 +151,17 @@ pub fn tx_fh_ofdm_dcsk_signal_2<I: Iterator<Item = Bit>>(
 mod tests {
     use super::*;
     extern crate rand;
-    use crate::fh_ofdm_dcsk::tests::rand::Rng;
+    use rand::RngExt;
 
     #[test]
     #[ignore] // TODO: FIXME: this test.
     fn baseband() {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         // let num_bits = 9002;
         // let num_bits = 98;
         // let num_bits = 7;
         let num_bits = 14;
-        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.gen::<Bit>()).collect();
+        let data_bits: Vec<Bit> = (0..num_bits).map(|_| rng.random::<Bit>()).collect();
 
         let fh_ofdm_dcsk_tx: Vec<Complex<f64>> =
             tx_baseband_fh_ofdm_dcsk_signal(data_bits.iter().cloned()).collect();

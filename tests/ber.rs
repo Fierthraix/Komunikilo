@@ -14,7 +14,7 @@ use komunikilo::{
 use num::complex::Complex;
 use pyo3::prelude::*;
 use pyo3::types::IntoPyDict;
-use rand::Rng;
+use rand::RngExt;
 use rand_distr::{Distribution, Normal};
 use rayon::prelude::*;
 use rstest::*;
@@ -46,8 +46,8 @@ const CARRIER_FREQ: f64 = 2500f64;
 const NUM_BITS: usize = 9002;
 
 fn get_data(num_bits: usize) -> Vec<Bit> {
-    let mut rng = rand::thread_rng();
-    (0..num_bits).map(|_| rng.gen::<Bit>()).collect()
+    let mut rng = rand::rng();
+    (0..num_bits).map(|_| rng.random::<Bit>()).collect()
 }
 
 #[fixture]
@@ -77,7 +77,7 @@ macro_rules! calculate_bers {
                 let noisy_signal = $tx_sig
                     .iter()
                     .cloned()
-                    .zip(awgn_noise.sample_iter(rand::thread_rng()))
+                    .zip(awgn_noise.sample_iter(rand::rng()))
                     .map(|(symb, noise)| symb + noise);
 
                 $rx(noisy_signal)
@@ -109,7 +109,7 @@ macro_rules! calculate_bers_baseband {
                 let noisy_signal = $tx_sig
                     .iter()
                     .cloned()
-                    .zip(awgn_noise.sample_iter(rand::thread_rng()))
+                    .zip(awgn_noise.sample_iter(rand::rng()))
                     .map(|(symb, noise)| symb + noise);
 
                 $rx(noisy_signal)
@@ -243,7 +243,7 @@ fn cdma_works(snrs: Vec<f64>, data_bits: Vec<Bit>) {
             let noisy_signal = cdma_tx
                 .iter()
                 .cloned()
-                .zip(normal.sample_iter(rand::thread_rng()))
+                .zip(normal.sample_iter(rand::rng()))
                 .map(|(symb, noise)| symb + noise);
             let rx = rx_cdma_bpsk_signal(noisy_signal, SAMP_RATE, SYMBOL_RATE, CARRIER_FREQ, key);
 
@@ -347,7 +347,7 @@ fn all_method_ber(snrs: Vec<f64>) -> PyResult<()> {
             let noisy_signal = bpsk_tx
                 .iter()
                 .cloned()
-                .zip(normal.sample_iter(rand::thread_rng()))
+                .zip(normal.sample_iter(rand::rng()))
                 .map(|(symb, noise)| symb + noise);
             let rx = rx_bpsk_signal(noisy_signal, samp_rate_, symbol_rate_, carrier_freq_);
 
@@ -365,7 +365,7 @@ fn all_method_ber(snrs: Vec<f64>) -> PyResult<()> {
             let noisy_signal = qpsk_tx
                 .iter()
                 .cloned()
-                .zip(normal.sample_iter(rand::thread_rng()))
+                .zip(normal.sample_iter(rand::rng()))
                 .map(|(symb, noise)| symb + noise);
             let rx = rx_qpsk_signal(noisy_signal, samp_rate_, symbol_rate_, carrier_freq_);
 
@@ -383,7 +383,7 @@ fn all_method_ber(snrs: Vec<f64>) -> PyResult<()> {
             let noisy_signal = cdma_tx
                 .iter()
                 .cloned()
-                .zip(normal.sample_iter(rand::thread_rng()))
+                .zip(normal.sample_iter(rand::rng()))
                 .map(|(symb, noise)| symb + noise);
             let rx =
                 rx_cdma_bpsk_signal(noisy_signal, samp_rate_, symbol_rate_, carrier_freq_, key);
